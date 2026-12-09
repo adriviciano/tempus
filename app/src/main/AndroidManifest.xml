@@ -45,6 +45,8 @@
         <service android:name=".lan.LanReceiverService" android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 
+        <activity android:name=".ui.activity.MixedShuffleActivity" android:exported="false"
+            android:theme="@style/AppTheme" />
         <activity
             android:name=".ui.activity.MainActivity"
             android:exported="true"

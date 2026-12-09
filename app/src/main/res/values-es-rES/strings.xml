@@ -970,4 +970,23 @@
     <string name="settings_parametric_eq_imported">%1$s importado</string>
     <string name="settings_parametric_eq_invalid">No es un archivo ParametricEQ de AutoEq válido</string>
     <string name="settings_parametric_eq_per_ear">Los perfiles de dos canales (por oído) aún no son compatibles. Vuelve a exportarlo con un solo canal.</string>
+    <string name="home_title_discovery_mixed_shuffle_button">Mixto</string>
+    <string name="mixed_shuffle_title">Aleatorio mixto</string>
+    <string name="mixed_shuffle_loading">Preparando tu mezcla…</string>
+    <string name="mixed_shuffle_empty">No se han podido obtener canciones de tu biblioteca.</string>
+    <string name="mixed_shuffle_summary">%1$d canciones de tu biblioteca y %2$d recomendaciones. Deja esta pantalla abierta para que la mezcla avance sola.</string>
+    <string name="mixed_shuffle_no_recommendations">ListenBrainz no ha dado recomendaciones, suena solo tu biblioteca.</string>
+    <string name="mixed_shuffle_previous">Anterior</string>
+    <string name="mixed_shuffle_next">Siguiente</string>
+    <string name="mixed_shuffle_download">Descargar</string>
+    <string name="mixed_shuffle_download_soon">La descarga aún no está disponible</string>
+    <string name="mixed_shuffle_open_youtube">Abrir en YouTube Music</string>
+    <string name="mixed_shuffle_from_library">%1$s · de tu biblioteca</string>
+    <string name="mixed_shuffle_recommended">%1$s · recomendación, no la tienes</string>
+    <string name="mixed_shuffle_up_next">A continuación (♪ biblioteca, ▶ recomendación):</string>
+    <string name="mixed_shuffle_no_api_key">Añade una clave de API de YouTube en Ajustes para que suenen aquí, o ábrela en YouTube Music.</string>
+    <string name="mixed_shuffle_not_found">No se ha podido reproducir esta recomendación, paso a la siguiente</string>
+    <string name="mixed_shuffle_finished">Fin de la mezcla.</string>
+    <string name="settings_youtube_api_key_title">Clave de API de YouTube</string>
+    <string name="settings_youtube_api_key_summary">La usa el aleatorio mixto para buscar en YouTube las canciones recomendadas</string>
 </resources>

@@ -254,6 +254,12 @@
             app:showSeekBarValue="true"
             app:adjustable="true" />
 
+        <EditTextPreference
+            android:key="youtube_api_key"
+            android:title="@string/settings_youtube_api_key_title"
+            app:summary="@string/settings_youtube_api_key_summary"
+            android:singleLine="true" />
+
         <SwitchPreference
             android:title="@string/settings_fallback_to_random_tracks_title"
             android:defaultValue="false"

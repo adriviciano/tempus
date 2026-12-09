@@ -195,6 +195,9 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
             return true;
         });
 
+        bind.discoveryMixedTextViewClickable.setOnClickListener(v ->
+                startActivity(new android.content.Intent(requireContext(), com.eddyizm.tempus.ui.activity.MixedShuffleActivity.class)));
+
         bind.discoverySmartTextViewClickable.setOnClickListener(v -> {
             homeViewModel.getSmartShuffleSample().observe(getViewLifecycleOwner(), songs -> {
                 MusicUtil.ratingFilter(songs);
