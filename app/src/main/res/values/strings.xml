@@ -936,7 +936,7 @@
 
     <string name="home_title_discovery_mixed_shuffle_button">Mixed</string>
     <string name="mixed_shuffle_title">Mixed smart shuffle</string>
-    <string name="mixed_shuffle_loading">Building your mix…</string>
+    <string name="mixed_shuffle_loading">Building your mix… (looking up recommendations can take half a minute)</string>
     <string name="mixed_shuffle_empty">Could not get songs from your library.</string>
     <string name="mixed_shuffle_summary">%1$d songs from your library and %2$d recommendations. Keep this screen open so the mix moves on by itself.</string>
     <string name="mixed_shuffle_no_recommendations">No recommendations from ListenBrainz, playing only your library.</string>
@@ -948,9 +948,9 @@
     <string name="mixed_shuffle_from_library">%1$s · from your library</string>
     <string name="mixed_shuffle_recommended">%1$s · recommendation, not in your library</string>
     <string name="mixed_shuffle_up_next">Up next (♪ library, ▶ recommendation):</string>
-    <string name="mixed_shuffle_no_api_key">Add a YouTube API key in Settings to play recommendations here, or open them in YouTube Music.</string>
+    <string name="mixed_shuffle_no_api_key">No YouTube video found for this song. Open it in YouTube Music or skip it.</string>
     <string name="mixed_shuffle_not_found">Could not play this recommendation, skipping</string>
     <string name="mixed_shuffle_finished">End of the mix.</string>
-    <string name="settings_youtube_api_key_title">YouTube API key</string>
-    <string name="settings_youtube_api_key_summary">Used by the mixed shuffle to find recommended songs on YouTube</string>
+    <string name="settings_youtube_api_key_title">YouTube API key (optional)</string>
+    <string name="settings_youtube_api_key_summary">Optional. Without it, only recommendations whose YouTube video is listed on MusicBrainz are played</string>
 </resources>

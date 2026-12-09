@@ -77,6 +77,7 @@ public class MixedShuffleActivity extends AppCompatActivity {
         final Child song;
         final String title;
         final String artist;
+        String mbid;
         String videoId;
 
         MixItem(Child song) {
@@ -236,7 +237,7 @@ public class MixedShuffleActivity extends AppCompatActivity {
             Set<String> artists = new LinkedHashSet<>();
             for (Child s : songs) {
                 if (!TextUtils.isEmpty(s.getArtist())) artists.add(s.getArtist());
-                if (artists.size() >= 4) break;
+                if (artists.size() >= 5) break;
             }
             Set<String> owned = new HashSet<>();
             for (Child s : songs) owned.add(key(s.getTitle(), s.getArtist()));
@@ -288,13 +289,23 @@ public class MixedShuffleActivity extends AppCompatActivity {
                     // Only songs by other artists, so the mix brings something new.
                     if (creator.equalsIgnoreCase(artist)) continue;
                     String k = key(title, creator);
-                    if (seen.add(k)) fromArtist.add(new MixItem(title, creator));
+                    if (seen.add(k)) {
+                        MixItem rec = new MixItem(title, creator);
+                        rec.mbid = recordingMbid(t.get("identifier"));
+                        fromArtist.add(rec);
+                    }
                 }
                 Collections.shuffle(fromArtist);
                 int added = 0;
+                boolean hasKey = !TextUtils.isEmpty(youtubeApiKey());
+                int checked = 0;
                 for (MixItem item : fromArtist) {
-                    if (added >= 3) break;
+                    if (added >= 3 || checked >= 8) break;
                     if (isInLibrary(item)) continue;
+                    checked++;
+                    // Without an API key, only songs whose YouTube video is listed on MusicBrainz can be played.
+                    item.videoId = youtubeFromMusicBrainz(item.mbid);
+                    if (item.videoId == null && !hasKey) continue;
                     result.add(item);
                     added++;
                 }
@@ -324,8 +335,63 @@ public class MixedShuffleActivity extends AppCompatActivity {
         return false;
     }
 
+    private static final java.util.regex.Pattern MBID = java.util.regex.Pattern.compile(
+            "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
+    private static final java.util.regex.Pattern YOUTUBE_ID = java.util.regex.Pattern.compile(
+            "(?:youtube\\.com/watch\\?(?:.*&)?v=|youtu\\.be/|youtube\\.com/embed/)([A-Za-z0-9_-]{11})");
+    private long lastMusicBrainzCall = 0;
+
+    /** JSPF identifier can be a string or an array of MusicBrainz recording URLs. */
+    private static String recordingMbid(JsonElement identifier) {
+        if (identifier == null) return null;
+        String text = identifier.toString();
+        java.util.regex.Matcher m = MBID.matcher(text);
+        return m.find() ? m.group() : null;
+    }
+
+    /**
+     * Looks up the recording on MusicBrainz and returns the YouTube video linked to it, if any.
+     * MusicBrainz asks for at most one request per second and a descriptive User-Agent. Runs on the io thread.
+     */
+    private String youtubeFromMusicBrainz(String mbid) {
+        if (mbid == null) return null;
+        long wait = 1100 - (System.currentTimeMillis() - lastMusicBrainzCall);
+        if (wait > 0) {
+            try { Thread.sleep(wait); } catch (InterruptedException e) { return null; }
+        }
+        lastMusicBrainzCall = System.currentTimeMillis();
+        HttpUrl url = HttpUrl.parse("https://musicbrainz.org/ws/2/recording/" + mbid).newBuilder()
+                .addQueryParameter("inc", "url-rels")
+                .addQueryParameter("fmt", "json")
+                .build();
+        String body = get(url);
+        if (body == null) return null;
+        try {
+            JsonArray relations = JsonParser.parseString(body).getAsJsonObject().getAsJsonArray("relations");
+            if (relations == null) return null;
+            for (JsonElement rel : relations) {
+                JsonObject o = rel.getAsJsonObject();
+                if (!o.has("url")) continue;
+                String resource = string(o.getAsJsonObject("url"), "resource");
+                if (resource == null) continue;
+                java.util.regex.Matcher m = YOUTUBE_ID.matcher(resource);
+                if (m.find()) return m.group(1);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "MusicBrainz lookup failed", e);
+        }
+        return null;
+    }
+
+    private static String youtubeApiKey() {
+        return App.getInstance().getPreferences().getString(PREF_YOUTUBE_API_KEY, "").trim();
+    }
+
     private String get(HttpUrl url) {
-        try (okhttp3.Response response = http.newCall(new Request.Builder().url(url).build()).execute()) {
+        Request request = new Request.Builder().url(url)
+                .header("User-Agent", "TempusMixedShuffle/1.0 ( https://github.com/eddyizm/tempus )")
+                .build();
+        try (okhttp3.Response response = http.newCall(request).execute()) {
             if (!response.isSuccessful() || response.body() == null) return null;
             return response.body().string();
         } catch (Exception e) {
@@ -388,7 +454,7 @@ public class MixedShuffleActivity extends AppCompatActivity {
             showYouTube(item.videoId);
             return;
         }
-        String apiKey = App.getInstance().getPreferences().getString(PREF_YOUTUBE_API_KEY, "");
+        String apiKey = youtubeApiKey();
         if (TextUtils.isEmpty(apiKey)) {
             youtube.setVisibility(android.view.View.GONE);
             nowSource.append("\n" + getString(R.string.mixed_shuffle_no_api_key));
@@ -396,7 +462,7 @@ public class MixedShuffleActivity extends AppCompatActivity {
         }
         final int index = current;
         io.execute(() -> {
-            String id = searchYouTube(item.title + " " + item.artist, apiKey.trim());
+            String id = searchYouTube(item.title + " " + item.artist, apiKey);
             main.post(() -> {
                 if (current != index) return;
                 if (id == null) {
