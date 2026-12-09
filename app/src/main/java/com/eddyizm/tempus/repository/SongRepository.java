@@ -319,6 +319,83 @@ public class SongRepository {
         return randomSongsSample;
     }
 
+    /**
+     * Smart shuffle using only songs in the library: picks random seed songs and,
+     * after each seed, adds songs the server considers similar (getSimilarSongs,
+     * which Navidrome answers with library tracks only). Avoids repeats and,
+     * where possible, two songs in a row by the same artist.
+     */
+    public MutableLiveData<List<Child>> getSmartShuffle(int seedCount, int similarPerSeed) {
+        MutableLiveData<List<Child>> result = new MutableLiveData<>();
+        App.getSubsonicClientInstance(false).getAlbumSongListClient().getRandomSongs(seedCount, null, null).enqueue(new Callback<ApiResponse>() {
+            @Override public void onResponse(@NonNull Call<ApiResponse> call, @NonNull Response<ApiResponse> response) {
+                List<Child> seeds = new ArrayList<>();
+                if (response.isSuccessful() && response.body() != null && response.body().getSubsonicResponse().getRandomSongs() != null) {
+                    List<Child> returned = response.body().getSubsonicResponse().getRandomSongs().getSongs();
+                    if (returned != null) seeds.addAll(returned);
+                }
+                if (seeds.isEmpty()) {
+                    result.postValue(new ArrayList<>());
+                    return;
+                }
+                List<List<Child>> similarBySeed = new ArrayList<>();
+                for (int i = 0; i < seeds.size(); i++) similarBySeed.add(new ArrayList<>());
+                java.util.concurrent.atomic.AtomicInteger pending = new java.util.concurrent.atomic.AtomicInteger(seeds.size());
+                for (int i = 0; i < seeds.size(); i++) {
+                    final int index = i;
+                    App.getSubsonicClientInstance(false).getBrowsingClient().getSimilarSongs(seeds.get(i).getId(), similarPerSeed * 3).enqueue(new Callback<ApiResponse>() {
+                        @Override public void onResponse(@NonNull Call<ApiResponse> c, @NonNull Response<ApiResponse> r) {
+                            List<Child> similar = extractSongs(r, "similarSongs");
+                            Collections.shuffle(similar);
+                            synchronized (similarBySeed) {
+                                similarBySeed.get(index).addAll(similar);
+                            }
+                            done();
+                        }
+                        @Override public void onFailure(@NonNull Call<ApiResponse> c, @NonNull Throwable t) {
+                            done();
+                        }
+                        private void done() {
+                            if (pending.decrementAndGet() == 0) {
+                                result.postValue(buildSmartQueue(seeds, similarBySeed, similarPerSeed));
+                            }
+                        }
+                    });
+                }
+            }
+            @Override public void onFailure(@NonNull Call<ApiResponse> call, @NonNull Throwable t) {
+                result.postValue(new ArrayList<>());
+            }
+        });
+        return result;
+    }
+
+    private static List<Child> buildSmartQueue(List<Child> seeds, List<List<Child>> similarBySeed, int similarPerSeed) {
+        Set<String> seen = new HashSet<>();
+        for (Child seed : seeds) seen.add(seed.getId());
+        List<Child> queue = new ArrayList<>();
+        for (int i = 0; i < seeds.size(); i++) {
+            Child seed = seeds.get(i);
+            if (queue.isEmpty() || !sameArtist(queue.get(queue.size() - 1), seed)) {
+                queue.add(seed);
+            }
+            int added = 0;
+            for (Child song : similarBySeed.get(i)) {
+                if (added >= similarPerSeed) break;
+                if (seen.contains(song.getId())) continue;
+                if (!queue.isEmpty() && sameArtist(queue.get(queue.size() - 1), song)) continue;
+                seen.add(song.getId());
+                queue.add(song);
+                added++;
+            }
+        }
+        return queue;
+    }
+
+    private static boolean sameArtist(Child a, Child b) {
+        return a.getArtistId() != null && Objects.equals(a.getArtistId(), b.getArtistId());
+    }
+
     public MutableLiveData<List<Child>> getRandomSampleWithGenre(int number, Integer fromYear, Integer toYear, String genre) {
         MutableLiveData<List<Child>> randomSongsSample = new MutableLiveData<>();
 

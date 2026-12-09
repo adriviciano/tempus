@@ -320,6 +320,15 @@
                     android:text="@string/home_title_discovery" />
 
                 <TextView
+                    android:id="@+id/discovery_smart_text_view_clickable"
+                    style="@style/TitleMedium"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:text="@string/home_title_discovery_smart_shuffle_button" />
+
+                <TextView
                     android:id="@+id/discovery_text_view_clickable"
                     style="@style/TitleMedium"
                     android:layout_width="wrap_content"

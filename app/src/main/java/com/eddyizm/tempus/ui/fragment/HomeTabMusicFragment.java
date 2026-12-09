@@ -195,6 +195,17 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
             return true;
         });
 
+        bind.discoverySmartTextViewClickable.setOnClickListener(v -> {
+            homeViewModel.getSmartShuffleSample().observe(getViewLifecycleOwner(), songs -> {
+                MusicUtil.ratingFilter(songs);
+
+                if (!songs.isEmpty()) {
+                    MediaManager.startQueue(mediaBrowserListenableFuture, songs, 0);
+                    activity.setBottomSheetInPeek(true);
+                }
+            });
+        });
+
         bind.discoveryTextViewClickable.setOnClickListener(v -> {
             homeViewModel.getRandomShuffleSample().observe(getViewLifecycleOwner(), songs -> {
                 MusicUtil.ratingFilter(songs);

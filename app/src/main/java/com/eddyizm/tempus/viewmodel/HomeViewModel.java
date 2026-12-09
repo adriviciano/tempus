@@ -112,6 +112,10 @@ public class HomeViewModel extends AndroidViewModel {
         return dicoverSongSample;
     }
 
+    public LiveData<List<Child>> getSmartShuffleSample() {
+        return songRepository.getSmartShuffle(20, 3);
+    }
+
     public LiveData<List<Child>> getRandomShuffleSample() {
         return songRepository.getRandomSample(100, null, null);
     }
